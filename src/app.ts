@@ -1,0 +1,191 @@
+/** Player state and key bindings. The loop itself is tui's: main.ts wires this to runApp. */
+import type { Key } from "tui"
+import { save, type Settings } from "./config.ts"
+import { type Action, bindings, name } from "./keys.ts"
+import type { Message, Mpv } from "./mpv.ts"
+import { QUOTES } from "./quotes.ts"
+import { Menu } from "./settings.ts"
+import { STATIONS, url } from "./stations.ts"
+import { BANDS, FILTER, LABEL, Meter, PROPERTY } from "./visualizer.ts"
+
+const SLEEP_STEPS = [0, 15, 30, 60, 90] // sleep timer presets in minutes, 0 = off
+const LIVE_STAMP = / \d{4}-\d\d-\d\d \d\d:\d\d$/ // yt-dlp appends the start time to live titles
+const LEVELS = 1 // request id for visualizer level polls
+/** Monotonic seconds; stops while the machine sleeps. */
+export const clock = () => performance.now() / 1000
+
+export class App {
+  station: number
+  bindings: Map<string, Action>
+  menu: Menu | null = null
+  props: Record<string, any>
+  banner: string | null = "" // shown instead of the stream title; null once the stream has loaded
+  autoplayAt: number | null
+  sleepStep = 0
+  sleepAt: number | null = null
+  listened = 0
+  energy = 0
+  last: number
+  meter = new Meter()
+  bands: number[] = Array(BANDS).fill(0) // shown audio levels
+  target: number[] = Array(BANDS).fill(0) // latest measured audio levels
+  drift: number
+  quote = QUOTES[Math.floor(Math.random() * QUOTES.length)]!
+  quoteAt: number
+  private inbox: Message[] = []
+
+  readonly settings: Settings
+  readonly mpv: Mpv
+
+  constructor(settings: Settings, mpv: Mpv, now = clock()) {
+    this.settings = settings
+    this.mpv = mpv
+    this.station = settings.station
+    this.bindings = bindings(settings.keys)
+    mpv.onMessage = (msg) => this.inbox.push(msg)
+    if (settings.visualizer === "audio") mpv.send("af", "add", FILTER)
+    mpv.send("loadfile", url(this.station)) // buffers while paused, so autoplay starts instantly
+    this.props = { pause: true, volume: settings.volume, mute: false, "media-title": "", "core-idle": true }
+    this.autoplayAt = now + settings.countdown
+    this.last = now
+    this.drift = Date.now() / 1000 - now
+    this.quoteAt = now
+  }
+
+  get playing() {
+    return !this.props.pause && !this.props["core-idle"]
+  }
+
+  get volume() {
+    return Math.trunc(this.props.volume)
+  }
+
+  get title(): string {
+    return this.banner ?? this.props["media-title"]
+  }
+
+  newQuote(now: number) {
+    const others = QUOTES.filter((q) => q !== this.quote)
+    this.quote = others[Math.floor(Math.random() * others.length)]!
+    this.quoteAt = now
+  }
+
+  save() {
+    const { visualizer, quote_minutes, countdown, keys } = this.settings // one literal keeps the file's key order
+    save({ station: this.station, volume: this.volume, visualizer, quote_minutes, countdown, keys })
+  }
+
+  play() {
+    this.autoplayAt = null
+    this.mpv.set("pause", false)
+  }
+
+  pause() {
+    this.autoplayAt = null
+    this.mpv.set("pause", true)
+  }
+
+  tune(station: number, now: number) {
+    this.station = ((station % STATIONS.length) + STATIONS.length) % STATIONS.length
+    this.mpv.send("loadfile", url(this.station))
+    if (this.autoplayAt) {
+      this.autoplayAt = now + this.settings.countdown // still choosing: wait for the dial to settle
+    } else {
+      this.mpv.set("pause", false)
+    }
+    this.save()
+  }
+
+  /** Applies a setting the menu just changed, then saves. */
+  changed(setting: string) {
+    if (setting === "visualizer") {
+      this.mpv.send("af", "remove", `@${LABEL}`) // no-op when it isn't there
+      if (this.settings.visualizer === "audio") this.mpv.send("af", "add", FILTER)
+    } else if (setting === "keys") {
+      this.bindings = bindings(this.settings.keys)
+    }
+    this.save()
+  }
+
+  tick(now: number) {
+    for (const ev of this.inbox.splice(0)) {
+      const kind = ev.event
+      if (kind === "property-change" && "data" in ev) {
+        this.props[ev.name] = ev.name === "media-title" ? String(ev.data).replace(LIVE_STAMP, "") : ev.data
+      } else if (kind === "start-file") {
+        this.banner = ""
+      } else if (kind === "file-loaded") {
+        this.banner = null
+      } else if (kind === "end-file" && ev.reason === "error") {
+        this.banner = "stream unavailable, try another station"
+      } else if (ev.request_id === LEVELS) {
+        this.target = this.meter.heights(ev.data) ?? Array(BANDS).fill(0)
+      }
+    }
+
+    // monotonic time stops while the machine sleeps, so a jump against wall time means the lid was closed
+    const wall = Date.now() / 1000
+    if (wall - now - this.drift > 5) this.pause()
+    this.drift = wall - now
+    if (this.autoplayAt && now >= this.autoplayAt) this.play()
+    if (this.sleepAt && now >= this.sleepAt) {
+      this.pause()
+      this.sleepStep = 0
+      this.sleepAt = null
+    }
+
+    const dt = now - this.last
+    this.last = now
+    const playing = Number(this.playing)
+    this.listened += dt * playing
+    this.energy += (playing - this.energy) * Math.min(1, dt * 4) // bars ease in and out
+    if (this.energy < 0.001) this.energy = 0
+    if (this.settings.visualizer === "audio" && this.playing) {
+      this.mpv.sendWith({ request_id: LEVELS }, "get_property", PROPERTY)
+    }
+    const rise = Math.min(1, dt * 25), fall = Math.min(1, dt * 6) // snap up on a beat, settle down gently
+    this.bands = this.bands.map((b, i) => b + (this.target[i]! - b) * (this.target[i]! > b ? rise : fall))
+    const minutes = this.settings.quote_minutes
+    if (minutes && now - this.quoteAt > minutes * 60) this.newQuote(now)
+  }
+
+  /** Handles one key press; returns "quit" to quit, else whether it took the key. */
+  onKey(key: Key, now: number): boolean | "quit" {
+    if (this.menu) {
+      const changed = this.menu.onKey(key)
+      if (changed) this.changed(changed)
+      if (!this.menu.open) this.menu = null
+      return true
+    }
+    const action = this.bindings.get(name(key) ?? "")
+    if (action === "quit") return "quit"
+    if (action === "play") {
+      if (this.autoplayAt) this.play()
+      else this.mpv.send("cycle", "pause")
+    } else if (key.name === "enter") {
+      this.play()
+    } else if (action === "mute") {
+      this.mpv.send("cycle", "mute")
+    } else if (action === "quote") {
+      this.newQuote(now)
+    } else if (action === "sleep") {
+      this.sleepStep = (this.sleepStep + 1) % SLEEP_STEPS.length
+      this.sleepAt = this.sleepStep ? now + SLEEP_STEPS[this.sleepStep]! * 60 : null
+    } else if (action === "louder" || action === "quieter") {
+      const volume = Math.max(0, Math.min(100, this.volume + (action === "louder" ? 5 : -5)))
+      this.props.volume = volume // update now so fast repeats don't read a stale value
+      this.mpv.set("volume", volume)
+      this.save()
+    } else if (action === "prev" || action === "next") {
+      this.tune(this.station + (action === "next" ? 1 : -1), now)
+    } else if (action === "settings") {
+      this.menu = new Menu(this.settings)
+    } else if (key.name === "char" && key.text >= "1" && key.text <= String(STATIONS.length)) {
+      this.tune(Number(key.text) - 1, now)
+    } else {
+      return false
+    }
+    return true
+  }
+}
+

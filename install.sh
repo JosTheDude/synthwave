@@ -1,11 +1,11 @@
 #!/bin/sh
 # synthwave installer for macOS and Linux:
 #   curl -fsSL https://raw.githubusercontent.com/JosTheDude/synthwave/main/install.sh | sh
-# Installs mpv (with your package manager), uv, yt-dlp and synthwave. Safe to run again to update.
+# Installs mpv (with your package manager), uv, yt-dlp and the synthwave binary. Safe to run again to update.
 set -u
 
 main() {
-  REPO="git+https://github.com/JosTheDude/synthwave"
+  BASE="https://github.com/JosTheDude/synthwave/releases/download/edge"
   LOG="${TMPDIR:-/tmp}"
   LOG="${LOG%/}/synthwave-install.log"
   : >"$LOG"
@@ -66,8 +66,18 @@ main() {
     step yt-dlp uv tool install yt-dlp
   fi
 
-  # --reinstall so running this again pulls the latest synthwave; uv fetches Python 3.9+ if needed
-  step synthwave uv tool install --reinstall "$REPO"
+  case "$(uname -s)-$(uname -m)" in
+    Darwin-arm64) target=darwin-arm64 ;;
+    Darwin-x86_64) target=darwin-x64 ;;
+    Linux-x86_64) target=linux-x64 ;;
+    Linux-aarch64 | Linux-arm64) target=linux-arm64 ;;
+    *) fail synthwave "there's no build for $(uname -sm) yet" ;;
+  esac
+  uv tool uninstall synthwave >>"$LOG" 2>&1 || true  # the old Python version, if it's there
+  # download beside the old binary, then swap, so a running synthwave keeps working
+  dest="$HOME/.local/bin/synthwave"
+  step synthwave sh -c "mkdir -p '$HOME/.local/bin' && curl -fsSL '$BASE/synthwave-$target' -o '$dest.new' \
+    && chmod +x '$dest.new' && mv -f '$dest.new' '$dest'"
   uv tool update-shell >>"$LOG" 2>&1 || true  # puts ~/.local/bin on PATH in new shells
 
   case "$OLD_PATH" in

@@ -30,7 +30,7 @@ jobs:
           short="${SHA:0:7}"
           sed -i -E \
             -e "s|revision: \"[0-9a-f]{40}\"|revision: \"${SHA}\"|" \
-            -e "s|^  version \".*\"|  version \"0.1.0-${short}\"|" \
+            -e "s|^  version \".*\"|  version \"0.2.0-${short}\"|" \
             Formula/synthwave.rb
 
       - name: Commit and push if changed

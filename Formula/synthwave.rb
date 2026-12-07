@@ -1,23 +1,25 @@
 class Synthwave < Formula
-  include Language::Python::Virtualenv
-
   desc "Tiny, vibey terminal radio for Lofi Girl's live streams"
   homepage "https://github.com/JosTheDude/synthwave"
   url "https://github.com/JosTheDude/synthwave.git", revision: "a30dbc87aa8c01cdc02bec1ad5343fb30981f5f6"
-  version "0.1.0-a30dbc8"
+  version "0.2.0-a30dbc8"
   license "MIT"
   head "https://github.com/JosTheDude/synthwave.git", branch: "main"
 
+  depends_on "node" => :build # scriptc compiles the TypeScript to one native executable
   depends_on "mpv"
-  depends_on "python@3.13"
   depends_on "yt-dlp"
 
   def install
-    venv = virtualenv_create(libexec, "python3.13")
-    venv.pip_install_and_link buildpath
+    system "npm", "install", "--no-audit", "--no-fund"
+    commit = build.head? ? Utils.git_head : version.to_s.split("-").last
+    (buildpath/"src/build.ts").write "export const COMMIT = \"#{commit}\"\n" # for the update check
+    system "npx", "scriptc", "build", "src/main.ts", "-o", "synthwave" # also leaves its LLVM IR beside it
+    bin.install "synthwave"
   end
 
   test do
-    system libexec/"bin/python", "-c", "import synthwave.app, synthwave.stations"
+    # with no mpv on PATH it stops before the TUI starts, which shows the binary runs
+    assert_match "needs mpv", shell_output("PATH=/usr/bin:/bin #{bin}/synthwave 2>&1", 1)
   end
 end

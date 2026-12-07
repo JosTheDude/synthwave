@@ -1,0 +1,75 @@
+name: Build and release binaries
+
+# Every push to main that touches the app rebuilds the native binaries and republishes them on the
+# rolling `edge` release, which install.sh and install.ps1 download. Pull requests build and test only.
+on:
+  push:
+    branches: [main]
+    paths: [src/**, test/**, package.json, bun.lock, tsconfig.json, .github/workflows/release.yml]
+  pull_request:
+    paths: [src/**, test/**, package.json, bun.lock, tsconfig.json, .github/workflows/release.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest, target: darwin-arm64 }
+          - { os: macos-15-intel, target: darwin-x64 }
+          - { os: ubuntu-latest, target: linux-x64 }
+          - { os: ubuntu-24.04-arm, target: linux-arm64 }
+          - { os: windows-latest, target: windows-x64, ext: .exe }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4 # scriptc's installer runs on Node
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run typecheck
+      - run: bun test
+      - name: Stamp the commit for the update check
+        run: echo "export const COMMIT = \"${GITHUB_SHA}\"" > src/build.ts
+      - run: bunx scriptc build src/main.ts -o "dist/synthwave-${{ matrix.target }}${{ matrix.ext }}"
+      - name: Smoke test (stops before the TUI when mpv is missing)
+        run: |
+          out=$(PATH=/nonexistent "dist/synthwave-${{ matrix.target }}${{ matrix.ext }}" 2>&1 || true)
+          echo "$out"
+          grep -q "needs mpv" <<<"$out"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthwave-${{ matrix.target }}
+          path: dist/synthwave-${{ matrix.target }}${{ matrix.ext }}
+
+  release:
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish to the edge release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git push -f origin "${GITHUB_SHA}:refs/tags/edge"
+          notes="Native builds of main at ${GITHUB_SHA:0:7}. Install with install.sh or install.ps1."
+          gh release view edge >/dev/null 2>&1 || gh release create edge --title edge --notes "$notes"
+          gh release edit edge --notes "$notes"
+          gh release upload edge dist/* --clobber

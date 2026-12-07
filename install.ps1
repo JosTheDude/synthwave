@@ -1,12 +1,12 @@
 # synthwave installer for Windows:
 #   irm https://raw.githubusercontent.com/JosTheDude/synthwave/main/install.ps1 | iex
-# Installs mpv (with Scoop or winget), uv, yt-dlp and synthwave. Safe to run again to update.
+# Installs mpv (with Scoop or winget), uv, yt-dlp and the synthwave binary. Safe to run again to update.
 # Non-ASCII characters are built from code points so this also works saved as a file on PowerShell 5.
 
 & {
     $ErrorActionPreference = 'Stop'
     [Console]::OutputEncoding = [Text.Encoding]::UTF8
-    $Repo = 'git+https://github.com/JosTheDude/synthwave'
+    $Url = 'https://github.com/JosTheDude/synthwave/releases/download/edge/synthwave-windows-x64.exe'
     $Log = Join-Path $env:TEMP 'synthwave-install.log'
     $ErrLog = Join-Path $env:TEMP 'synthwave-install.err.log'
     $OldPath = ";$env:Path;"
@@ -93,8 +93,13 @@
         Step 'yt-dlp' 'uv' 'tool install yt-dlp'
     }
 
-    # --reinstall so running this again pulls the latest synthwave; uv fetches Python 3.9+ if needed
-    Step 'synthwave' 'uv' "tool install --reinstall $Repo"
+    & uv tool uninstall synthwave *> $null  # the old Python version, if it's there
+    # download beside the old binary, then swap: Windows lets a running .exe be renamed, not overwritten
+    $Bin = "$HOME\.local\bin"
+    Step 'synthwave' 'powershell' ("-NoProfile -Command `"New-Item -ItemType Directory -Force '$Bin' | Out-Null; " +
+        "Invoke-WebRequest -UseBasicParsing '$Url' -OutFile '$Bin\synthwave.new'; " +
+        "if (Test-Path '$Bin\synthwave.exe') { Move-Item -Force '$Bin\synthwave.exe' '$Bin\synthwave.old' }; " +
+        "Move-Item -Force '$Bin\synthwave.new' '$Bin\synthwave.exe'`"")
     & uv tool update-shell *> $null  # puts ~\.local\bin on PATH in new terminals
 
     $how = if ($OldPath -like "*;$HOME\.local\bin;*") { "run ${pink}synthwave$off to tune in" }
