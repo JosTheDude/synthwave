@@ -25,7 +25,8 @@ and around 1% CPU while it animates.
 ## Features
 
 - Eight Lofi Girl stations: synthwave, lofi, sleep, jazz, house, rainy, ambient and dark
-- A visualizer that follows the real audio (or a decorative one, a koi pond, or none)
+- A visualizer that follows the real audio (or a decorative one, or none)
+- Koi that swim across the terminal behind everything; click to feed them
 - A few seconds to pick a station at launch, then your last one starts on its own
 - Sleep timer (15, 30, 60 or 90 minutes)
 - Pauses when your laptop sleeps, so music doesn't blast when you open the lid
@@ -113,7 +114,8 @@ Changes save as you make them.
 
 | Setting | Choices |
 | --- | --- |
-| visualizer | **real audio** (default), **decorative**, **koi pond** or **off** |
+| visualizer | **real audio** (default), **decorative** or **off** |
+| fish | **swim + feed** (default), **swim only** or **off** |
 | new quote | every 1, 2 (default), 5 or 10 minutes, or never |
 | launch countdown | off, 3, 5 (default) or 10 seconds |
 | keys | select an action, press `enter`, then press the new key. If another action had that key, the two swap. `esc` cancels. |
@@ -122,8 +124,12 @@ Changes save as you make them.
 on the left to treble on the right. Heights are measured against each stream's own recent
 loudness, so loud and quiet stations both fill the space. Measuring adds about 6% of one CPU
 core to mpv. **decorative** bars are layered sine waves that only follow play and pause, and
-they cost almost nothing. **koi pond** is a pond seen from above, where a few koi swim while the
-music plays and drift while it's paused. It redraws even when paused, so it uses a little more CPU.
+they cost almost nothing.
+
+**fish** puts a few koi on the terminal's own background. They swim while music plays, drift while
+it's paused, and keep a cell clear of any text. **swim + feed** (default) lets a click drop food
+they rush to, **swim only** ignores clicks, and **off** removes them. They keep the screen redrawing
+even when paused, about 3% of one CPU core.
 
 ## How it works
 
@@ -150,7 +156,7 @@ the bars or the quote are moving, and twice a second otherwise.
 | `src/settings.ts` | settings menu rows and how keys change them |
 | `src/keys.ts` | rebindable actions and key names |
 | `src/visualizer.ts` | the audio filter, level meter and decorative wave |
-| `src/koi.ts` | the koi pond, adapted from tui's own koi example |
+| `src/fish.ts` | the background koi, adapted from tui's own koi example |
 | `src/mpv.ts` | mpv process and IPC client |
 | `src/config.ts` | settings file: defaults, validation, saving |
 | `src/update.ts` | startup update check and updater |

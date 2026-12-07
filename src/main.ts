@@ -37,7 +37,12 @@ const ui = runApp({
   keys(key, frame) {
     const now = clock()
     if (key.name === "mouse") {
-      if (onButton(key.mouse, frame.rect.columns)) app.newQuote(now)
+      const mouse = key.mouse
+      if (onButton(mouse, frame.rect.columns)) app.newQuote(now)
+      else if (mouse?.action === "press" && mouse.button === "left" && app.settings.fish === "feed" && !app.menu) {
+        app.school.drop(mouse.x, mouse.y, now)
+        ui.redraw()
+      }
       return true
     }
     const handled = app.onKey(key, now)

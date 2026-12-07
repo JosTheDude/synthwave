@@ -4,7 +4,6 @@ import type { App } from "./app.ts"
 import { type Choice, choiceOf } from "./config.ts"
 import { type Keymap, label as keyLabel } from "./keys.ts"
 import { type Menu, ROWS } from "./settings.ts"
-import { Pond } from "./koi.ts"
 import { STATIONS } from "./stations.ts"
 import { sample, wave } from "./visualizer.ts"
 
@@ -25,10 +24,9 @@ const LOGO = "◓", TITLE = "synthwave" // a sun setting on the horizon
 export const BUTTON = "↻ new quote" // top right, clickable
 const TYPE_SPEED = 40 // quote characters revealed per second
 const MAX_BAR_ROWS = 12
-const VISUALIZER_TEXT: Record<string, string> = { audio: "real audio", decorative: "decorative", koi: "koi pond", off: "off" }
+const VISUALIZER_TEXT: Record<string, string> = { audio: "real audio", decorative: "decorative", off: "off" }
 const MENU_WIDTH = 46
 const DIM: StyleInput = { dim: true }
-const pond = new Pond()
 
 /** True if the mouse event is a left click on the new-quote button. */
 export function onButton(mouse: Mouse | undefined, width: number) {
@@ -46,6 +44,7 @@ export function helpLine(keymap: Keymap) {
 
 function settingText(field: Choice, value: unknown) {
   if (field === "visualizer") return VISUALIZER_TEXT[value as string]!
+  if (field === "fish") return value === "feed" ? "swim + feed" : value === "swim" ? "swim only" : "off"
   if (field === "quote_minutes") return value ? `every ${value} min` : "never"
   return value ? `${value} s` : "off" // countdown
 }
@@ -92,10 +91,7 @@ export function draw(frame: Frame, app: App, now: number) {
   const horizon = h - 8
   const rows = Math.max(0, Math.min(horizon - 8, MAX_BAR_ROWS)) // stay clear of the quote
   const mode = app.settings.visualizer, count = Math.floor(W / 2)
-  if (mode === "koi") {
-    const top = 6 + lines.length // the pond takes all the room under the quote
-    pond.draw(frame, { x: 2, y: top, columns: W, rows: Math.max(0, horizon - top) }, now, app.energy)
-  } else if (mode !== "off" && app.energy) {
+  if (mode !== "off" && app.energy) {
     const heights = Array.from({ length: count }, (_, i) =>
       mode === "audio" ? sample(app.bands, i / Math.max(1, count - 1)) : wave(i, now))
     const eighths = heights.map((height) => Math.trunc(app.energy * height * rows * 8))
@@ -129,8 +125,9 @@ export function draw(frame: Frame, app: App, now: number) {
   const clock = new Date(app.listened * 1000).toISOString().slice(11, 19)
   put(h - 3, w - 2 - clock.length, clock, pink)
   put(h - 2, 2, helpLine(app.settings.keys), DIM)
+  if (app.settings.fish !== "off" && !app.menu) app.school.draw(frame, now, app.energy) // last: they fill what the rest left blank
   if (app.menu) drawMenu(frame, app.menu, palette)
-  return mode === "koi" || (mode !== "off" && Boolean(app.energy)) || shown < credit.length
+  return app.settings.fish !== "off" || (mode !== "off" && Boolean(app.energy)) || shown < credit.length
 }
 
 /** The settings panel, centred over everything else. */

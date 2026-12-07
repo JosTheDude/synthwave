@@ -7,7 +7,8 @@ import { STATIONS } from "./stations.ts"
 
 export const PATH = join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "synthwave.json")
 export const CHOICES = { // settings the menu cycles through, in menu order
-  visualizer: ["audio", "decorative", "koi", "off"],
+  visualizer: ["audio", "decorative", "off"],
+  fish: ["feed", "swim", "off"], // koi behind everything: clicks drop food, they only swim, or none
   quote_minutes: [1, 2, 5, 10, 0], // 0 = keep the same quote
   countdown: [0, 3, 5, 10], // seconds to pick a station at launch, 0 = play right away
 } as const
@@ -17,6 +18,7 @@ export const defaults = () => ({
   station: 0,
   volume: 100,
   visualizer: "audio" as (typeof CHOICES.visualizer)[number],
+  fish: "feed" as (typeof CHOICES.fish)[number],
   quote_minutes: 2 as (typeof CHOICES.quote_minutes)[number],
   countdown: 5 as (typeof CHOICES.countdown)[number],
   keys: { ...DEFAULTS },
@@ -25,7 +27,7 @@ export type Settings = ReturnType<typeof defaults>
 
 /** A menu setting's current value. Spelled out because scriptc compiles keyed reads only on uniform objects. */
 export const choiceOf = (settings: Settings, field: Choice): string | number =>
-  field === "visualizer" ? settings.visualizer : field === "quote_minutes" ? settings.quote_minutes : settings.countdown
+  field === "visualizer" ? settings.visualizer : field === "fish" ? settings.fish : field === "quote_minutes" ? settings.quote_minutes : settings.countdown
 
 const int = (value: unknown) => {
   if (typeof value !== "number" || !Number.isFinite(value)) throw new Error(`not a number: ${value}`)

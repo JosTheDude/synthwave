@@ -6,6 +6,7 @@ import { ACTIONS, type Action, DEFAULTS, name } from "./keys.ts"
 export type Row = ["choice", Choice, string] | ["key", Action, string] | ["reset", "keys", string]
 export const ROWS: Row[] = [ // [kind, setting or action, label]
   ["choice", "visualizer", "visualizer"],
+  ["choice", "fish", "fish"],
   ["choice", "quote_minutes", "new quote"],
   ["choice", "countdown", "launch countdown"],
   ...ACTIONS.map(([action, label]): Row => ["key", action, label]),
@@ -33,6 +34,7 @@ export class Menu {
       const step = key.name === "left" ? -1 : 1
       const value = options[(options.indexOf(choiceOf(this.settings, field)) + step + options.length) % options.length]
       if (field === "visualizer") this.settings.visualizer = value as Settings["visualizer"]
+      else if (field === "fish") this.settings.fish = value as Settings["fish"]
       else if (field === "quote_minutes") this.settings.quote_minutes = value as Settings["quote_minutes"]
       else this.settings.countdown = value as Settings["countdown"]
       return field

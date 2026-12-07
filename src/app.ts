@@ -1,6 +1,7 @@
 /** Player state and key bindings. The loop itself is tui's: main.ts wires this to runApp. */
 import type { Key } from "tui"
 import { save, type Settings } from "./config.ts"
+import { School } from "./fish.ts"
 import { type Action, bindings, name } from "./keys.ts"
 import type { Message, Mpv } from "./mpv.ts"
 import { QUOTES } from "./quotes.ts"
@@ -27,6 +28,7 @@ export class App {
   energy = 0
   last: number
   meter = new Meter()
+  school = new School()
   bands: number[] = Array(BANDS).fill(0) // shown audio levels
   target: number[] = Array(BANDS).fill(0) // latest measured audio levels
   drift: number
@@ -71,8 +73,8 @@ export class App {
   }
 
   save() {
-    const { visualizer, quote_minutes, countdown, keys } = this.settings // one literal keeps the file's key order
-    save({ station: this.station, volume: this.volume, visualizer, quote_minutes, countdown, keys })
+    const { visualizer, fish, quote_minutes, countdown, keys } = this.settings // one literal keeps the file's key order
+    save({ station: this.station, volume: this.volume, visualizer, fish, quote_minutes, countdown, keys })
   }
 
   play() {
