@@ -53,3 +53,12 @@ test("the new-quote button takes left clicks only", () => {
   expect(press(90, 1, "right")).toBe(false)
   expect(onButton({ action: "release", button: "left", x: 90, y: 1 }, 100)).toBe(false)
 })
+
+test("draws the koi pond, paused or playing", () => {
+  const { app, tui, at } = screen()
+  app.settings.visualizer = "koi"
+  at(1)
+  at(2)
+  const cells = tui.screen().slice(10, 30).join("")
+  expect(cells).toContain("▀") // the pond's half-block pixels
+})

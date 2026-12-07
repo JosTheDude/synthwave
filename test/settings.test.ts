@@ -17,6 +17,8 @@ test("cycles choices both ways", () => {
   menu.onKey(key("left"))
   menu.onKey(key("left"))
   expect(menu.settings.visualizer).toBe("off")
+  menu.onKey(key("left"))
+  expect(menu.settings.visualizer).toBe("koi")
 })
 
 test("rebind swaps with the old owner", () => {

@@ -7,7 +7,7 @@ import { STATIONS } from "./stations.ts"
 
 export const PATH = join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "synthwave.json")
 export const CHOICES = { // settings the menu cycles through, in menu order
-  visualizer: ["audio", "decorative", "off"],
+  visualizer: ["audio", "decorative", "koi", "off"],
   quote_minutes: [1, 2, 5, 10, 0], // 0 = keep the same quote
   countdown: [0, 3, 5, 10], // seconds to pick a station at launch, 0 = play right away
 } as const
