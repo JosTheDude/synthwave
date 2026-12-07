@@ -37,6 +37,8 @@ jobs:
         with:
           node-version: 24
       - uses: oven-sh/setup-bun@v2
+      - uses: mlugg/setup-zig@v2 # scriptc links Windows binaries with zig
+        if: runner.os == 'Windows'
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun test
