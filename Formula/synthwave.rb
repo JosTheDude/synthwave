@@ -13,7 +13,7 @@ class Synthwave < Formula
   def install
     system "npm", "install", "--no-audit", "--no-fund"
     commit = build.head? ? Utils.git_head : version.to_s.split("-").last
-    (buildpath/"src/build.ts").write "export const COMMIT = \"#{commit}\"\n" # for the update check
+    inreplace "src/build.ts", 'COMMIT = ""', "COMMIT = \"#{commit}\"" # for the update check
     system "npx", "scriptc", "build", "src/main.ts", "-o", "synthwave" # also leaves its LLVM IR beside it
     bin.install "synthwave"
   end
