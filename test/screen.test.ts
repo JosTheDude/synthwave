@@ -2,6 +2,7 @@ import { expect, test } from "bun:test"
 import { createTestApp } from "tui"
 import { App } from "../src/app.ts"
 import { defaults } from "../src/settings/config.ts"
+import { brailleSupported } from "../src/view/braille.ts"
 import { BUTTON, draw, onButton } from "../src/view/screen.ts"
 import { fakeMpv } from "./helpers.ts"
 
@@ -54,12 +55,13 @@ test("the new-quote button takes left clicks only", () => {
   expect(onButton({ action: "release", button: "left", x: 90, y: 1 }, 100)).toBe(false)
 })
 
-test("fish swim behind everything, and can be turned off", () => {
+test("fish swim behind everything where braille shows, and can be turned off", () => {
   const braille = /[\u2801-\u28ff]/
   const on = screen()
   on.at(1)
   on.at(2)
-  expect(on.tui.screen().join("")).toMatch(braille)
+  if (brailleSupported()) expect(on.tui.screen().join("")).toMatch(braille)
+  else expect(on.tui.screen().join("")).not.toMatch(braille) // a legacy Windows console, as on CI
   const off = screen()
   off.app.settings.fish = "off"
   off.at(1)
