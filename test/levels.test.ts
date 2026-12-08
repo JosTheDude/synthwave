@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test"
-import { BANDS, CHANNELS, FLOOR, GRAPH, Meter, RANGE, sample, TILT } from "../src/visualizer.ts"
+import { BANDS, CHANNELS, FLOOR, GRAPH, Meter, RANGE, TILT } from "../src/player/levels.ts"
+import { sample } from "../src/view/bars.ts"
 
 const meta = (...dbs: number[]) =>
   Object.fromEntries(dbs.map((db, i) => [`lavfi.astats.${i + 3}.RMS_level`, String(db - TILT * i)]))

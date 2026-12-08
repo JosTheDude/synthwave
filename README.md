@@ -126,10 +126,13 @@ loudness, so loud and quiet stations both fill the space. Measuring adds about 6
 core to mpv. **decorative** bars are layered sine waves that only follow play and pause, and
 they cost almost nothing.
 
-**fish** puts a few koi on the terminal's own background. They swim while music plays, drift while
-it's paused, and keep a cell clear of any text. **swim + feed** (default) lets a click drop food
-they rush to, **swim only** ignores clicks, and **off** removes them. They keep the screen redrawing
-even when paused, about 3% of one CPU core.
+**fish** puts a few koi on the terminal's own background, between the quote and the horizon,
+drawn in braille dots. Each one swoops along a slow wave that grows and speeds up with the music,
+drifts while it's paused, and passes behind any text. **swim + feed** (default) lets a click drop
+food they dart for, or startle a fish you click on; **swim only** ignores clicks; **off** removes
+them. They keep the screen redrawing even when paused, about 3% of one CPU core. On Windows they
+need Windows Terminal (or an editor's terminal): older consoles' fonts have no braille, so they
+stay hidden there.
 
 ## How it works
 
@@ -146,31 +149,40 @@ can edit the file by hand too. Anything invalid falls back to its default.
 
 The screen is drawn with [tui](https://tui-sdk.dev): each frame is drawn from the app's state,
 and tui sends the terminal only the cells that changed. It redraws about 30 times a second while
-the bars or the quote are moving, and twice a second otherwise.
+the bars, the fish or the quote are moving, and twice a second otherwise.
 
 | File | What it does |
 | --- | --- |
-| `src/main.ts` | entry point: starts mpv and runs the app with tui |
-| `src/app.ts` | player state, actions |
-| `src/ui.ts` | all drawing, including the settings panel, and mouse clicks |
-| `src/settings.ts` | settings menu rows and how keys change them |
-| `src/keys.ts` | rebindable actions and key names |
-| `src/visualizer.ts` | the audio filter, level meter and decorative wave |
-| `src/fish.ts` | the background koi, adapted from tui's own koi example |
-| `src/mpv.ts` | mpv process and IPC client |
-| `src/config.ts` | settings file: defaults, validation, saving |
-| `src/update.ts` | startup update check and updater |
-| `src/stations.ts` | station list |
-| `src/quotes.ts` | quote list |
+| `src/main.ts` | entry point: update and tool checks, then wires mpv and the app into tui |
+| `src/app.ts` | player state: mpv messages, keys, clicks, timers |
+| `src/build.ts` | the commit a release was built from, stamped by CI and the formula |
+| `src/player/mpv.ts` | mpv process and IPC client |
+| `src/player/levels.ts` | the audio filter and the meter that turns its levels into bar heights |
+| `src/settings/config.ts` | settings file: defaults, validation, saving |
+| `src/settings/keys.ts` | rebindable actions and key names |
+| `src/settings/menu.ts` | settings menu rows and how keys change them |
+| `src/view/screen.ts` | the main screen, and the new-quote button |
+| `src/view/bars.ts` | visualizer bars and the decorative wave |
+| `src/view/fish.ts` | the background koi, adapted from tui's own koi example |
+| `src/view/braille.ts` | the braille dot canvas the koi are drawn on |
+| `src/view/settings-panel.ts` | the settings panel |
+| `src/view/theme.ts` | each station's colours |
+| `src/platform/tools.ts` | finding mpv and yt-dlp on PATH |
+| `src/platform/update.ts` | startup update check and updater |
+| `src/data/stations.ts` | station list |
+| `src/data/quotes.ts` | quote list |
+
+Tests live in `test/`, one file per module they cover.
 
 ## Contributing
 
-Run the tests with `bun test`, and check types with `bun run typecheck`.
+Run `bun run check` to typecheck everything and run the tests, and `bun run build` to make sure the
+native build still compiles.
 
 Lofi Girl sometimes restarts a stream, which changes its YouTube ID. If a station says
-"stream unavailable", update its ID in `src/stations.ts` from
+"stream unavailable", update its ID in `src/data/stations.ts` from
 [Lofi Girl's live streams](https://www.youtube.com/@LofiGirl/streams). New quotes go in
-`src/quotes.ts`; keep them short enough to fit on one line.
+`src/data/quotes.ts`; keep them short enough to fit on one line.
 
 ## License
 

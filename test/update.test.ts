@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { installed, outdated } from "../src/update.ts"
+import { installed, outdated } from "../src/platform/update.ts"
 
 test("dev runs never update", () => expect(installed("/usr/local/bin/node", "")).toBeNull())
 

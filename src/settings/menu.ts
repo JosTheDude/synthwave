@@ -1,6 +1,6 @@
-/** The settings menu: what it lists and how keys change it. Drawing lives in ui.ts. */
+/** The settings menu: what it lists and how keys change it. Drawing lives in view/settings-panel.ts. */
 import type { Key } from "tui"
-import { CHOICES, type Choice, choiceOf, type Settings } from "./config.ts"
+import { type Choice, choiceOf, options, setChoice, type Settings } from "./config.ts"
 import { ACTIONS, type Action, DEFAULTS, name } from "./keys.ts"
 
 export type Row = ["choice", Choice, string] | ["key", Action, string] | ["reset", "keys", string]
@@ -30,13 +30,8 @@ export class Menu {
     if (key.name === "up" || key.name === "down") {
       this.row = (this.row + (key.name === "down" ? 1 : -1) + ROWS.length) % ROWS.length
     } else if (kind === "choice" && ["left", "right", "enter"].includes(key.name)) {
-      const options: (string | number)[] = [...CHOICES[field]]
-      const step = key.name === "left" ? -1 : 1
-      const value = options[(options.indexOf(choiceOf(this.settings, field)) + step + options.length) % options.length]
-      if (field === "visualizer") this.settings.visualizer = value as Settings["visualizer"]
-      else if (field === "fish") this.settings.fish = value as Settings["fish"]
-      else if (field === "quote_minutes") this.settings.quote_minutes = value as Settings["quote_minutes"]
-      else this.settings.countdown = value as Settings["countdown"]
+      const choices = options(field), step = key.name === "left" ? -1 : 1
+      setChoice(this.settings, field, choices[(choices.indexOf(choiceOf(this.settings, field)) + step + choices.length) % choices.length]!)
       return field
     } else if (kind === "key" && key.name === "enter") {
       this.capturing = true

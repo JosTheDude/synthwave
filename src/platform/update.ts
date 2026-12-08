@@ -2,7 +2,7 @@
 import { spawnSync } from "node:child_process"
 import { realpathSync } from "node:fs"
 import { createInterface } from "node:readline/promises"
-import { COMMIT } from "./build.ts"
+import { COMMIT } from "../build.ts"
 
 const REPO = "JosTheDude/synthwave"
 const RAW = `https://raw.githubusercontent.com/${REPO}/main`

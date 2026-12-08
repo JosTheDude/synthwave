@@ -2,8 +2,8 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { dirname, join } from "node:path"
+import { STATIONS } from "../data/stations.ts"
 import { bindable, DEFAULTS, type Keymap } from "./keys.ts"
-import { STATIONS } from "./stations.ts"
 
 export const PATH = join(process.env.XDG_CONFIG_HOME || join(homedir(), ".config"), "synthwave.json")
 export const CHOICES = { // settings the menu cycles through, in menu order
@@ -25,9 +25,30 @@ export const defaults = () => ({
 })
 export type Settings = ReturnType<typeof defaults>
 
-/** A menu setting's current value. Spelled out because scriptc compiles keyed reads only on uniform objects. */
+// The accessors below are spelled out per setting: scriptc compiles keyed reads only on uniform objects,
+// and converting the tuples above to plain arrays would copy them.
+
+/** A menu setting's current value. */
 export const choiceOf = (settings: Settings, field: Choice): string | number =>
   field === "visualizer" ? settings.visualizer : field === "fish" ? settings.fish : field === "quote_minutes" ? settings.quote_minutes : settings.countdown
+
+/** A menu setting's choices, in menu order, as a new array. */
+export function options(field: Choice) {
+  const out: (string | number)[] = []
+  if (field === "visualizer") for (const v of CHOICES.visualizer) out.push(v)
+  else if (field === "fish") for (const v of CHOICES.fish) out.push(v)
+  else if (field === "quote_minutes") for (const v of CHOICES.quote_minutes) out.push(v)
+  else for (const v of CHOICES.countdown) out.push(v)
+  return out
+}
+
+/** Sets a menu setting to one of its choices. */
+export function setChoice(settings: Settings, field: Choice, value: string | number) {
+  if (field === "visualizer") settings.visualizer = value as Settings["visualizer"]
+  else if (field === "fish") settings.fish = value as Settings["fish"]
+  else if (field === "quote_minutes") settings.quote_minutes = value as Settings["quote_minutes"]
+  else settings.countdown = value as Settings["countdown"]
+}
 
 const int = (value: unknown) => {
   if (typeof value !== "number" || !Number.isFinite(value)) throw new Error(`not a number: ${value}`)
@@ -47,7 +68,9 @@ export function clean(field: string, value: unknown): unknown {
     if (new Set(Object.values(keymap)).size < Object.keys(keymap).length) throw new Error("two actions share a key")
     return keymap
   }
-  if (field in CHOICES && (CHOICES[field as Choice] as readonly unknown[]).includes(value)) return value
+  if (field in CHOICES && (typeof value === "string" || typeof value === "number") && options(field as Choice).includes(value)) {
+    return value
+  }
   throw new Error(`invalid ${field}: ${value}`)
 }
 

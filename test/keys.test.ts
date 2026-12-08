@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test"
-import { bindable, bindings, DEFAULTS, name } from "../src/keys.ts"
+import { bindable, bindings, DEFAULTS, name } from "../src/settings/keys.ts"
 import { key } from "./helpers.ts"
 
 test("names of bindable keys", () => {

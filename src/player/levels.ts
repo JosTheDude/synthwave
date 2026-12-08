@@ -1,4 +1,4 @@
-/** Bar heights: real audio levels measured by an mpv filter, or a decorative fake. */
+/** Real audio levels: an mpv filter that measures 14 frequency bands, and the meter that scales them to bar heights. */
 export const BANDS = 14
 const FREQS = Array.from({ length: BANDS }, (_, i) => 40 * 350 ** (i / (BANDS - 1))) // 40 Hz to 14 kHz, evenly spaced in pitch
 const OCTAVES = Math.log2(350) / (BANDS - 1) // width of each band, so neighbours just touch
@@ -48,14 +48,3 @@ export class Meter {
     return dbs.map((db) => Math.max(0, Math.min(1, (db - reference - FLOOR) / RANGE)))
   }
 }
-
-/** Bands linearly interpolated at x in 0..1, so any number of bars can show them. */
-export function sample(bands: number[], x: number) {
-  const pos = x * (bands.length - 1)
-  const i = Math.min(Math.trunc(pos), bands.length - 2)
-  return bands[i]! + (bands[i + 1]! - bands[i]!) * (pos - i)
-}
-
-/** The decorative mode: layered sines in about 0..1, fluid at any frame rate. */
-export const wave = (i: number, t: number) =>
-  0.5 + 0.22 * Math.sin(t * 1.3 + i * 0.45) + 0.16 * Math.sin(t * 2.9 + i * 1.7) + 0.12 * Math.sin(t * 4.7 + i * 2.9)

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test"
-import { defaults } from "../src/config.ts"
-import { DEFAULTS } from "../src/keys.ts"
-import { Menu, ROWS } from "../src/settings.ts"
+import { defaults } from "../src/settings/config.ts"
+import { DEFAULTS } from "../src/settings/keys.ts"
+import { Menu, ROWS } from "../src/settings/menu.ts"
 import { key } from "./helpers.ts"
 
 function menuAt(kind: string, field: string) {

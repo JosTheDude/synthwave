@@ -2,9 +2,9 @@ import { beforeEach, expect, test } from "bun:test"
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { defaults, load, save } from "../src/config.ts"
-import { DEFAULTS } from "../src/keys.ts"
-import { STATIONS } from "../src/stations.ts"
+import { defaults, load, save } from "../src/settings/config.ts"
+import { DEFAULTS } from "../src/settings/keys.ts"
+import { STATIONS } from "../src/data/stations.ts"
 
 let path = ""
 beforeEach(() => (path = join(mkdtempSync(join(tmpdir(), "synthwave-")), "nested", "synthwave.json")))

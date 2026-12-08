@@ -1,21 +1,16 @@
-/** Entry point for `synthwave`. */
-import { existsSync } from "node:fs"
-import { delimiter, join } from "node:path"
+/** Entry point for `synthwave`: checks for updates and tools, then runs the player in tui's loop. */
 import { runApp } from "tui"
 import { App, clock } from "./app.ts"
-import { load } from "./config.ts"
-import { Mpv } from "./mpv.ts"
-import { check } from "./update.ts"
-import { draw, onButton } from "./ui.ts"
+import { missingTools } from "./platform/tools.ts"
+import { check } from "./platform/update.ts"
+import { Mpv } from "./player/mpv.ts"
+import { load } from "./settings/config.ts"
+import { draw, fishShown, onButton } from "./view/screen.ts"
 
 const FRAME_MS = 33, IDLE_MS = 500 // ~30 fps while anything moves, otherwise barely wake up
 
-const EXTS = ["", ...(process.env.PATHEXT ?? "").split(";")] // Windows finds tool.exe for tool
-const found = (tool: string) =>
-  (process.env.PATH ?? "").split(delimiter).some((dir) => dir && EXTS.some((ext) => existsSync(join(dir, tool + ext))))
-
 await check()
-const missing = ["mpv", "yt-dlp"].filter((tool) => !found(tool))
+const missing = missingTools()
 if (missing.length) {
   console.error(`synthwave needs ${missing.join(" and ")} on your PATH (see Install in the README)`)
   process.exit(1)
@@ -39,10 +34,7 @@ const ui = runApp({
     if (key.name === "mouse") {
       const mouse = key.mouse
       if (onButton(mouse, frame.rect.columns)) app.newQuote(now)
-      else if (mouse?.action === "press" && mouse.button === "left" && app.settings.fish === "feed" && !app.menu) {
-        app.school.drop(mouse.x, mouse.y, now)
-        ui.redraw()
-      }
+      else if (mouse && fishShown(app) && app.onClick(mouse, now)) ui.redraw()
       return true
     }
     const handled = app.onKey(key, now)

@@ -1,5 +1,5 @@
 import type { Key } from "tui"
-import type { Mpv } from "../src/mpv.ts"
+import type { Mpv } from "../src/player/mpv.ts"
 
 /** A key as tui reports it, by name or character. */
 export function key(k: string): Key {

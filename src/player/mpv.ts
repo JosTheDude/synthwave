@@ -7,13 +7,27 @@ import { join } from "node:path"
 
 const PROPS = ["pause", "volume", "mute", "media-title", "core-idle"]
 const WINDOWS = process.platform === "win32"
-export type Message = Record<string, any>
+/** What mpv sends: an event (property changes are events too), or a reply to a command. */
+export interface Message {
+  event?: string
+  name?: string // the property, for property-change
+  data?: unknown
+  reason?: string // why a file ended, for end-file
+  request_id?: number
+  error?: string
+}
 
-/** Split mpv's newline-delimited JSON into messages plus the leftover partial line. */
+/** Split mpv's newline-delimited JSON into messages plus the leftover partial line. Lines that aren't objects are dropped. */
 export function parse(buf: string): [Message[], string] {
   const lines = buf.split("\n")
   const rest = lines.pop()!
-  return [lines.filter(Boolean).map((l) => JSON.parse(l)), rest]
+  const messages: Message[] = []
+  for (const line of lines) {
+    if (!line) continue
+    const msg: unknown = JSON.parse(line)
+    if (typeof msg === "object" && msg !== null && !Array.isArray(msg)) messages.push(msg as Message)
+  }
+  return [messages, rest]
 }
 
 /** Headless mpv, started paused and idle; property changes and replies arrive through onMessage. */
@@ -66,7 +80,7 @@ export class Mpv {
   }
 
   /** send, with extra fields: a request_id matches the command to its reply. */
-  sendWith(fields: Message, ...cmd: unknown[]) {
+  sendWith(fields: { request_id?: number }, ...cmd: unknown[]) {
     const line = `${JSON.stringify({ command: cmd, ...fields })}\n`
     if (this.sock?.writable) this.sock.write(line)
     else if (!this.sock) this.pending.push(line)

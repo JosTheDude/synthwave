@@ -1,17 +1,27 @@
-/** Player state and key bindings. The loop itself is tui's: main.ts wires this to runApp. */
-import type { Key } from "tui"
-import { save, type Settings } from "./config.ts"
-import { School } from "./fish.ts"
-import { type Action, bindings, name } from "./keys.ts"
-import type { Message, Mpv } from "./mpv.ts"
-import { QUOTES } from "./quotes.ts"
-import { Menu } from "./settings.ts"
-import { STATIONS, url } from "./stations.ts"
-import { BANDS, FILTER, LABEL, Meter, PROPERTY } from "./visualizer.ts"
+/** Player state, key and mouse handling. The loop itself is tui's: main.ts wires this to runApp. */
+import type { Key, Mouse } from "tui"
+import { QUOTES } from "./data/quotes.ts"
+import { STATIONS, url } from "./data/stations.ts"
+import { BANDS, FILTER, LABEL, Meter, PROPERTY } from "./player/levels.ts"
+import type { Message, Mpv } from "./player/mpv.ts"
+import { save, type Settings } from "./settings/config.ts"
+import { type Action, bindings, name } from "./settings/keys.ts"
+import { Menu } from "./settings/menu.ts"
+import { School } from "./view/fish.ts"
 
 const SLEEP_STEPS = [0, 15, 30, 60, 90] // sleep timer presets in minutes, 0 = off
 const LIVE_STAMP = / \d{4}-\d\d-\d\d \d\d:\d\d$/ // yt-dlp appends the start time to live titles
 const LEVELS = 1 // request id for visualizer level polls
+
+/** The mpv properties App observes, as mpv reports them. */
+export interface Props {
+  pause: boolean
+  volume: number
+  mute: boolean
+  "media-title": string
+  "core-idle": boolean
+}
+
 /** Monotonic seconds; stops while the machine sleeps. */
 export const clock = () => performance.now() / 1000
 
@@ -19,7 +29,7 @@ export class App {
   station: number
   bindings: Map<string, Action>
   menu: Menu | null = null
-  props: Record<string, any>
+  props: Props
   banner: string | null = "" // shown instead of the stream title; null once the stream has loaded
   autoplayAt: number | null
   sleepStep = 0
@@ -66,6 +76,11 @@ export class App {
     return this.banner ?? this.props["media-title"]
   }
 
+  /** The shown audio levels' average, 0..1. */
+  get loudness() {
+    return this.bands.reduce((a, b) => a + b, 0) / this.bands.length
+  }
+
   newQuote(now: number) {
     const others = QUOTES.filter((q) => q !== this.quote)
     this.quote = others[Math.floor(Math.random() * others.length)]!
@@ -110,20 +125,7 @@ export class App {
   }
 
   tick(now: number) {
-    for (const ev of this.inbox.splice(0)) {
-      const kind = ev.event
-      if (kind === "property-change" && "data" in ev) {
-        this.props[ev.name] = ev.name === "media-title" ? String(ev.data).replace(LIVE_STAMP, "") : ev.data
-      } else if (kind === "start-file") {
-        this.banner = ""
-      } else if (kind === "file-loaded") {
-        this.banner = null
-      } else if (kind === "end-file" && ev.reason === "error") {
-        this.banner = "stream unavailable, try another station"
-      } else if (ev.request_id === LEVELS) {
-        this.target = this.meter.heights(ev.data) ?? Array(BANDS).fill(0)
-      }
-    }
+    for (const msg of this.inbox.splice(0)) this.receive(msg)
 
     // monotonic time stops while the machine sleeps, so a jump against wall time means the lid was closed
     const wall = Date.now() / 1000
@@ -149,6 +151,32 @@ export class App {
     this.bands = this.bands.map((b, i) => b + (this.target[i]! - b) * (this.target[i]! > b ? rise : fall))
     const minutes = this.settings.quote_minutes
     if (minutes && now - this.quoteAt > minutes * 60) this.newQuote(now)
+  }
+
+  /** Takes in one message from mpv. */
+  receive(msg: Message) {
+    const event = msg.event ?? ""
+    if (event === "property-change") {
+      if ("data" in msg) this.observe(msg.name ?? "", msg.data) // no data: the property has no value yet
+    } else if (event === "start-file") this.banner = ""
+    else if (event === "file-loaded") this.banner = null
+    else if (event === "end-file" && msg.reason === "error") this.banner = "stream unavailable, try another station"
+    else if (msg.request_id === LEVELS) this.target = this.meter.heights(msg.data) ?? Array(BANDS).fill(0)
+  }
+
+  /** Takes in a property change from mpv. Spelled out per property: scriptc compiles keyed writes only on uniform objects. */
+  observe(prop: string, value: unknown) {
+    if (prop === "pause") this.props.pause = Boolean(value)
+    else if (prop === "volume") this.props.volume = Number(value) || 0
+    else if (prop === "mute") this.props.mute = Boolean(value)
+    else if (prop === "media-title") this.props["media-title"] = String(value ?? "").replace(LIVE_STAMP, "")
+    else if (prop === "core-idle") this.props["core-idle"] = Boolean(value)
+  }
+
+  /** A left click away from the new-quote button: the fish's, when they take clicks. Returns whether it was used. */
+  onClick(mouse: Mouse, now: number) {
+    if (mouse.action !== "press" || mouse.button !== "left" || this.menu || this.settings.fish !== "feed") return false
+    return this.school.click(mouse.x, mouse.y, now)
   }
 
   /** Handles one key press; returns "quit" to quit, else whether it took the key. */

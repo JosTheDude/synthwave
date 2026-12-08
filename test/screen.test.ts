@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test"
 import { createTestApp } from "tui"
 import { App } from "../src/app.ts"
-import { defaults } from "../src/config.ts"
-import { BUTTON, draw, onButton } from "../src/ui.ts"
-import { fakeMpv, key } from "./helpers.ts"
+import { defaults } from "../src/settings/config.ts"
+import { BUTTON, draw, onButton } from "../src/view/screen.ts"
+import { fakeMpv } from "./helpers.ts"
 
 function screen() {
   const mpv = fakeMpv()
@@ -55,13 +55,23 @@ test("the new-quote button takes left clicks only", () => {
 })
 
 test("fish swim behind everything, and can be turned off", () => {
-  const halfBlocks = /[▀▄█]/
+  const braille = /[\u2801-\u28ff]/
   const on = screen()
   on.at(1)
   on.at(2)
-  expect(on.tui.screen().join("")).toMatch(halfBlocks)
+  expect(on.tui.screen().join("")).toMatch(braille)
   const off = screen()
   off.app.settings.fish = "off"
   off.at(1)
-  expect(off.tui.screen().join("")).not.toMatch(halfBlocks)
+  expect(off.tui.screen().join("")).not.toMatch(braille)
+})
+
+test("mpv's property changes are typed on the way in", () => {
+  const { app } = screen()
+  app.observe("volume", "loud")
+  expect(app.props.volume).toBe(0)
+  app.observe("media-title", "lofi radio 2026-12-08 09:00")
+  expect(app.props["media-title"]).toBe("lofi radio") // the live stamp is dropped
+  app.observe("unknown", 1)
+  expect(Object.keys(app.props)).not.toContain("unknown")
 })
