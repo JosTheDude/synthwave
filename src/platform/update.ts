@@ -1,6 +1,7 @@
 /** Startup update check: compares the built commit with GitHub's main and offers to update. */
 import { spawnSync } from "node:child_process"
-import { realpathSync } from "node:fs"
+import { existsSync, realpathSync, rmSync } from "node:fs"
+import { dirname, join } from "node:path"
 import { createInterface } from "node:readline/promises"
 import { COMMIT } from "../build.ts"
 
@@ -15,6 +16,20 @@ export function installed(exe = realpathSync(process.execPath), commit = COMMIT,
   return [commit, platform === "win32"
     ? ["powershell", "-NoProfile", "-Command", `irm ${RAW}/install.ps1 | iex`]
     : ["sh", "-c", `curl -fsSL ${RAW}/install.sh | sh`]]
+}
+
+/**
+ * Windows can't delete a running exe, so install.ps1 renames the old one to synthwave.old. The next start
+ * removes it, and the Python version's uv tool folder, which uv couldn't remove while that version ran.
+ */
+export function cleanup(exe = realpathSync(process.execPath), platform = process.platform, uv = "uv") {
+  const old = join(dirname(exe), "synthwave.old")
+  if (platform !== "win32" || !existsSync(old)) return
+  try {
+    rmSync(old, { force: true })
+    const tools = spawnSync(uv, ["tool", "dir"], { encoding: "utf8" }).stdout?.trim()
+    if (tools) rmSync(join(tools, "synthwave"), { recursive: true, force: true })
+  } catch {} // another synthwave still has it open: try again next start
 }
 
 /** True when the changed files touch the app itself, not just docs or the formula. */

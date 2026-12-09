@@ -2,13 +2,14 @@
 import { runApp } from "tui"
 import { App, clock } from "./app.ts"
 import { missingTools } from "./platform/tools.ts"
-import { check } from "./platform/update.ts"
+import { check, cleanup } from "./platform/update.ts"
 import { Mpv } from "./player/mpv.ts"
 import { load } from "./settings/config.ts"
 import { draw, fishShown, onButton } from "./view/screen.ts"
 
 const FRAME_MS = 33, IDLE_MS = 500 // ~30 fps while anything moves, otherwise barely wake up
 
+cleanup()
 await check()
 const missing = missingTools()
 if (missing.length) {

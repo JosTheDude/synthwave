@@ -1,3 +1,8 @@
 node_modules/
 dist/
 .scriptc/
+
+# the Python bridge (pyproject.toml)
+build/
+*.egg-info/
+__pycache__/

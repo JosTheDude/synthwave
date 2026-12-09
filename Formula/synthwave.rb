@@ -6,16 +6,16 @@ class Synthwave < Formula
   license "MIT"
   head "https://github.com/JosTheDude/synthwave.git", branch: "main"
 
-  depends_on "node" => :build # scriptc compiles the TypeScript to one native executable
+  depends_on "bun" => :build # installs the locked dependencies; scriptc compiles the TypeScript to one executable
   depends_on "mpv"
   depends_on "yt-dlp"
 
   def install
-    system "npm", "install", "--no-audit", "--no-fund"
+    system "bun", "install", "--frozen-lockfile"
     commit = build.head? ? Utils.git_head : version.to_s.split("-").last
     inreplace "src/build.ts", 'COMMIT = ""', "COMMIT = \"#{commit}\"" # for the update check
-    system "npx", "scriptc", "build", "src/main.ts", "-o", "synthwave" # also leaves its LLVM IR beside it
-    bin.install "synthwave"
+    system "bun", "run", "build"
+    bin.install "dist/synthwave"
   end
 
   test do

@@ -1,0 +1,18 @@
+# Only a bridge for installs made before synthwave became a native binary: their updater reinstalls this
+# package from git and runs it, and synthwave/__main__.py then runs the new installer. The app is in src/.
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "synthwave"
+version = "0.2.0"
+description = "Moves an old uv or pipx install of synthwave onto the native binary."
+license = "MIT"
+requires-python = ">=3.9"
+
+[project.scripts]
+synthwave = "synthwave.__main__:main"
+
+[tool.setuptools]
+packages = ["synthwave"]
