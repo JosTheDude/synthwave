@@ -168,9 +168,10 @@ the bars, the fish or the quote are moving, and twice a second otherwise.
 | `src/view/settings-panel.ts` | the settings panel |
 | `src/view/theme.ts` | each station's colours |
 | `src/platform/tools.ts` | finding mpv and yt-dlp on PATH |
-| `src/platform/update.ts` | startup update check and updater |
+| `src/platform/update.ts` | startup update check and updater, and Windows update leftovers |
 | `src/data/stations.ts` | station list |
 | `src/data/quotes.ts` | quote list |
+| `pyproject.toml`, `synthwave/` | not the app: moves old Python (uv, pipx) installs onto the binary |
 
 Tests live in `test/`, one file per module they cover.
 
