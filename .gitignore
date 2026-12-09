@@ -1,5 +1,8 @@
-__pycache__/
-*.egg-info/
-build/
+node_modules/
 dist/
-.venv/
+.scriptc/
+
+# the Python bridge (pyproject.toml)
+build/
+*.egg-info/
+__pycache__/

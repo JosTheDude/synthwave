@@ -1,1 +1,1 @@
-"""synthwave: a tiny, vibey terminal radio for Lofi Girl's live streams."""
+"""Kept only so old installs can update; see __main__.py."""
