@@ -1,8 +1,8 @@
 class Synthwave < Formula
   desc "Tiny, vibey terminal radio for Lofi Girl's live streams"
   homepage "https://github.com/JosTheDude/synthwave"
-  url "https://github.com/JosTheDude/synthwave.git", revision: "0bb9a89ae70053da7c77a8ea71f7053ac194b9dc"
-  version "0.2.0-0bb9a89"
+  url "https://github.com/JosTheDude/synthwave.git", revision: "044013b8baccbd73c08c295af1101c75a92b740a"
+  version "0.2.0-044013b"
   license "MIT"
   head "https://github.com/JosTheDude/synthwave.git", branch: "main"
 
