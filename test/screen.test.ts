@@ -77,3 +77,13 @@ test("mpv's property changes are typed on the way in", () => {
   app.observe("unknown", 1)
   expect(Object.keys(app.props)).not.toContain("unknown")
 })
+
+test("a short terminal drops the quote instead of drawing it over the controls", () => {
+  const { app, tui, at } = screen()
+  at(60)
+  tui.resize(40, 12)
+  at(61)
+  const rows = tui.screen()
+  expect(rows.join("\n")).not.toContain(app.quote[1])
+  expect(rows[12 - 2]).toContain("space play")
+})

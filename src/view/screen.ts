@@ -62,14 +62,14 @@ export function draw(frame: Frame, app: App, now: number) {
   const [quote, who] = app.quote
   const lines = wrap(`“${quote}”`, Math.max(10, W)), credit = `— ${who}`
   let shown = Math.trunc((now - app.quoteAt) * TYPE_SPEED) // typewriter reveal, counted down line by line
-  lines.forEach((line, i) => {
+  const horizon = h - 8, fits = 4 + lines.length < horizon // a short terminal drops the quote, not the controls
+  if (fits) lines.forEach((line, i) => {
     put(3 + i, Math.floor((w - widthOf(line)) / 2), [...line].slice(0, Math.max(0, shown)).join(""),
       { fg: quoteColor, italic: true })
     shown -= [...line].length
   })
-  put(4 + lines.length, Math.floor((w - widthOf(credit)) / 2), credit.slice(0, Math.max(0, shown)), DIM)
+  if (fits) put(4 + lines.length, Math.floor((w - widthOf(credit)) / 2), credit.slice(0, Math.max(0, shown)), DIM)
 
-  const horizon = h - 8
   const mode = app.settings.visualizer
   const bars = mode !== "off" && app.energy > 0
   if (bars) {
