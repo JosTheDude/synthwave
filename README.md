@@ -1,197 +1,164 @@
-# synthwave
+<h1 align="center">synthwave</h1>
 
-[![Build](https://github.com/JosTheDude/synthwave/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/JosTheDude/synthwave/actions/workflows/release.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-ff5fd7.svg)](LICENSE)
+<p align="center">Lofi radio for your terminal, with a visualizer that follows the music and fish you can feed.</p>
 
-A tiny, vibey terminal radio for [Lofi Girl](https://www.youtube.com/@LofiGirl)'s live streams.
-It's a single native binary for macOS, Linux and Windows that draws its first frame in about 6 ms
-and uses about 6 MB of memory, plus [mpv](https://mpv.io) for the audio.
+<p align="center">
+  <a href="https://github.com/JosTheDude/synthwave/actions/workflows/release.yml"><img alt="Build status" src="https://github.com/JosTheDude/synthwave/actions/workflows/release.yml/badge.svg?branch=main"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-ff5fd7.svg"></a>
+</p>
 
-```
-  ◓ synthwave                                                ☾ 30m   ↻ new quote
+<p align="center">
+  <img src="assets/screenshot.png" width="800" alt="synthwave playing in a terminal: a quote at the top, colorful visualizer bars with three fish swimming behind them, and the station list and volume at the bottom">
+</p>
 
-              “Not all those who wander are lost.”  — J.R.R. Tolkien
-
-                      ▂           ▅ ▆ ▃                   ▇ ▄
-          ▄ ▆ ▂     ▃ █ ▆       ▂ █ █ █ ▅               ▃ █ █ ▅
-        ▂ █ █ █ ▇ ▅ █ █ █ ▃   ▄ █ █ █ █ █ ▆ ▁         ▆ █ █ █ █ ▂
-  ▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔▔
-
-  ▶  synthwave radio 🌌 beats to chill/game to
-  synthwave   lofi   sleep   jazz   house   rainy   ambient   dark
-
-  vol ━━━━━━━━━━━━━━━━━━──────── 75%                              01:24:09
-  space play · ←/→ station · ↑/↓ vol · s sleep · m mute · o settings · q quit
-```
-
-[Install](#install) · [Keys](#keys) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [How it works](#how-it-works) · [Development](#development)
-
-## Features
-
-- **Eight stations:** synthwave, lofi, sleep, jazz, house, rainy, ambient and dark
-- **A real visualizer:** 14 frequency bands that follow the music that's playing
-- **Koi:** they swim behind the interface, and you can click to feed them
-- **Sleep timer:** 15, 30, 60 or 90 minutes
-- **Lid-close pause:** music doesn't blast when you wake your laptop
-- **Rebindable keys:** change them, and everything else, from a menu inside the app
-- **Picks up where you left off:** your station, volume and settings are saved
+synthwave plays [Lofi Girl](https://www.youtube.com/@LofiGirl)'s live streams without a browser tab.
+It's free, runs on macOS, Linux and Windows, and uses about 6 MB of memory, plus what mpv needs to play the
+audio.
 
 ## Install
 
-### macOS and Linux
+**macOS and Linux**
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/JosTheDude/synthwave/main/install.sh | sh
 ```
 
-### Windows
+**Windows** (in PowerShell)
 
 ```powershell
 irm https://raw.githubusercontent.com/JosTheDude/synthwave/main/install.ps1 | iex
 ```
 
-The installers put synthwave in `~/.local/bin`, along with anything missing from mpv,
-[yt-dlp](https://github.com/yt-dlp/yt-dlp) and [uv](https://docs.astral.sh/uv/) (which installs yt-dlp).
-mpv comes from your package manager: Homebrew on macOS; apt, dnf, pacman or zypper on Linux; Scoop or
-winget on Windows.
-
-### Homebrew
+**Homebrew**
 
 ```sh
 brew tap JosTheDude/synthwave https://github.com/JosTheDude/synthwave
 brew install synthwave
 ```
 
-### Manual
+Then run `synthwave`. Music starts after five seconds, or right away if you press `enter`.
 
-Install mpv and yt-dlp so both are on your PATH, then download the binary for your machine from the
-[edge release](https://github.com/JosTheDude/synthwave/releases/tag/edge). Rename it to `synthwave`
-(`synthwave.exe` on Windows), put it on your PATH, and on macOS or Linux run `chmod +x` on it.
+All three also install what synthwave needs to play music: [mpv](https://mpv.io) and
+[yt-dlp](https://github.com/yt-dlp/yt-dlp). On macOS, the first command needs [Homebrew](https://brew.sh).
+On Windows, you need [Scoop](https://scoop.sh) or winget.
 
-There are builds for macOS and Linux on x64 and arm64, and for Windows on x64.
+<details>
+<summary>Install by hand</summary>
 
-### Update
+1. Install mpv and yt-dlp.
+2. Download the file for your computer from the
+   [latest release](https://github.com/JosTheDude/synthwave/releases/tag/edge).
+3. Rename it to `synthwave` (`synthwave.exe` on Windows) and move it to a folder on your PATH.
+4. On macOS and Linux, run `chmod +x` on it.
 
-synthwave checks GitHub for a new version when it starts and asks before installing it. You can also
-update by running the installer again, or with `brew upgrade synthwave`.
+</details>
 
-### Uninstall
+## What you get
 
-Run `brew uninstall synthwave` for a Homebrew install. Otherwise, delete `~/.local/bin/synthwave`
-(`synthwave.exe` on Windows). Your settings are in `~/.config/synthwave.json`. mpv, yt-dlp and uv stay
-installed, since other programs may use them.
+- **Eight stations:** synthwave, lofi, sleep, jazz, house, rainy, ambient and dark
+- **A visualizer** that moves with the music you're hearing
+- **Fish** that swim behind it all; click to drop food
+- **A sleep timer** for 15, 30, 60 or 90 minutes
+- **Quiet when you open your laptop:** the music pauses when it goes to sleep
+- **Your setup, remembered:** station, volume, settings and keys
 
-## Usage
+## Keys
 
-```sh
-synthwave
-```
-
-Your last station starts after a five-second countdown. Pick another one before then, or press `enter`
-to play right away.
-
-### Keys
-
-| Key | Action |
+| Key | What it does |
 | --- | --- |
 | `space` | Play or pause |
-| `←` `→` | Previous or next station |
+| `←` `→` | Change station |
 | `1`–`8` | Jump to a station |
-| `↑` `↓` | Volume |
+| `↑` `↓` | Change the volume |
 | `m` | Mute |
-| `s` | Cycle the sleep timer |
-| `n` | New quote (or click `↻ new quote`) |
-| `o` | Settings |
-| `enter` | Play now |
+| `s` | Set the sleep timer |
+| `n` | Show a new quote |
+| `o` | Open settings |
 | `q` | Quit |
 
-You can rebind every key except `enter` and `1`–`8`.
+## Settings
 
-### Settings
+Press `o` to change these. They save as you go.
 
-Press `o` to open settings. `↑` `↓` picks a row, `←` `→` or `enter` changes it, and `esc` closes the menu.
-Changes save as you make them.
+| Setting | Choices (default in bold) |
+| --- | --- |
+| visualizer | **real audio**, decorative (doesn't follow the music), off |
+| fish | **swim + feed**, swim only, off |
+| new quote | every 1, **2**, 5 or 10 minutes, or never |
+| launch countdown | off, 3, **5** or 10 seconds |
 
-| Setting | Choices | Default |
-| --- | --- | --- |
-| visualizer | real audio, decorative, off | real audio |
-| fish | swim + feed, swim only, off | swim + feed |
-| new quote | every 1, 2, 5 or 10 minutes, or never | 2 minutes |
-| launch countdown | off, or 3, 5 or 10 seconds | 5 seconds |
+You can also change every key except `enter` and `1`–`8`: select an action, press `enter`, then press the
+new key.
 
-To rebind a key, select its action, press `enter`, then press the new key. If another action already
-uses that key, the two swap.
+## Update or uninstall
 
-Settings are stored in `$XDG_CONFIG_HOME/synthwave.json`, or `~/.config/synthwave.json` if that isn't
-set. You can edit the file by hand; anything invalid falls back to its default.
+synthwave tells you when there's a new version and offers to install it.
+
+To uninstall, run `brew uninstall synthwave` if you used Homebrew. Otherwise, delete
+`~/.local/bin/synthwave` (`synthwave.exe` on Windows). Your settings are in `~/.config/synthwave.json`.
 
 ## Troubleshooting
 
-**"stream unavailable, try another station"**: yt-dlp is probably out of date. YouTube changes often, and
-distro packages can lag behind, especially on Debian and Ubuntu. Install it with `uv tool install yt-dlp`
-and keep it fresh with `uv tool upgrade yt-dlp`. If only one station fails, Lofi Girl may have restarted
-that stream; see [Contributing](#contributing).
+**It says "stream unavailable".** Try another station first. If none of them work, yt-dlp is probably out of
+date. Run `brew upgrade yt-dlp` if you use Homebrew, or `uv tool upgrade yt-dlp` if you used the installer.
+If you got yt-dlp from your Linux distribution, its version may be too old; run `uv tool install yt-dlp`
+to get a current one.
 
-**"synthwave needs mpv on your PATH"**: install the tool it names, then open a new terminal.
+**It says synthwave needs mpv or yt-dlp.** Install the one it names, then open a new terminal.
 
-**Clicks do nothing**: turn on mouse reporting in your terminal. Most have it on already; in Warp it's a
-setting.
+**Clicking does nothing.** Turn on mouse support (often called "mouse reporting") in your terminal's settings.
 
-**Can't select text**: synthwave captures the mouse while it's open. Hold Shift (Option in iTerm2) as you
-drag.
+**You can't select text.** Hold `Shift` while you drag, or `Option` in iTerm2.
 
-**No fish, or broken characters, on Windows**: use Windows Terminal. Older console fonts have no braille
-characters, so the fish stay hidden there.
+**There are no fish on Windows.** Use Windows Terminal. Older Windows consoles can't draw them.
 
-**Using more CPU than you'd like**: set the visualizer to decorative or off, which saves about 6% of one
-core in mpv. Turning the fish off saves about 3% more, since they keep the screen redrawing even when
-paused.
+**It uses too much CPU.** Turn off the fish, and set the visualizer to decorative or off.
 
-## How it works
+Something else? [Open an issue](https://github.com/JosTheDude/synthwave/issues).
 
-synthwave is written in TypeScript, drawn with [tui](https://tui-sdk.dev) and compiled to a native binary
-by [scriptc](https://scriptc.dev). It runs mpv in the background and controls it over mpv's
-[JSON IPC socket](https://mpv.io/manual/stable/#json-ipc); mpv uses yt-dlp to open the YouTube streams.
+## Contributing
 
-For the visualizer, synthwave adds an ffmpeg filter to mpv's audio chain. The filter copies the music into
-14 extra channels, narrows each one to its own frequency band and measures its loudness, then mixes back
-down to stereo, so what you hear doesn't change. Bar heights are relative to each stream's recent loudness,
-so quiet stations fill the space too.
-
-## Development
-
-You need [Bun](https://bun.sh), plus mpv and yt-dlp on your PATH.
+Pull requests are welcome. You need [Bun](https://bun.sh), mpv and yt-dlp.
 
 ```sh
 git clone https://github.com/JosTheDude/synthwave.git
 cd synthwave
 bun install
-bun start        # run from source
-bun run check    # typecheck and test
-bun run build    # compile to dist/synthwave
+bun start        # run the app
+bun run check    # check types and run the tests
+bun run build    # build the app into dist/
 ```
 
-| Path | What's there |
+Two easy places to start:
+
+- **Fix a station.** Its YouTube link changes when Lofi Girl restarts the stream. Copy the new video ID from
+  [the live streams page](https://www.youtube.com/@LofiGirl/streams) into `src/data/stations.ts`.
+- **Add a quote** to `src/data/quotes.ts`. Keep it short enough for one line.
+
+<details>
+<summary>How it works</summary>
+
+synthwave is written in TypeScript. [tui](https://tui-sdk.dev) draws the screen, and
+[scriptc](https://scriptc.dev) turns the code into a single program, so you don't need Bun or Node.js to run
+it. yt-dlp finds the audio for each stream, and mpv plays it in the background.
+
+For the visualizer, mpv measures how loud the music is in 14 ranges, from deep bass to high treble.
+synthwave reads those levels about 30 times a second and draws them as bars. What you hear doesn't change.
+
+| Folder | What's inside |
 | --- | --- |
-| `src/main.ts`, `src/app.ts` | Entry point, player state and input handling |
-| `src/player/` | mpv process and IPC client, audio levels |
-| `src/view/` | Main screen, visualizer, fish, settings panel and themes |
-| `src/settings/` | Settings file, key bindings and menu logic |
-| `src/platform/` | Tool detection and updates |
+| `src/player/` | Playing music and measuring its loudness |
+| `src/view/` | Everything drawn on screen |
+| `src/settings/` | Settings, keys and the settings menu |
+| `src/platform/` | Updates, and checking that mpv and yt-dlp are installed |
 | `src/data/` | Stations and quotes |
 | `test/` | Tests |
-| `pyproject.toml`, `synthwave/` | Moves old Python installs to the native binary |
+| `synthwave/` | Moves people on the old Python version to this one |
 
-Pushes to `main` that touch the app rebuild every binary and publish them to the `edge` release.
+Every change to the app on `main` is built and released automatically.
 
-### Contributing
-
-Issues and pull requests are welcome. Run `bun run check` and `bun run build` before you open one.
-
-- **Fix a station:** Lofi Girl sometimes restarts a stream, which changes its YouTube ID. Copy the new ID
-  from [the live streams page](https://www.youtube.com/@LofiGirl/streams) into `src/data/stations.ts`.
-- **Add a quote:** put it in `src/data/quotes.ts`, and keep it short enough to fit on one line.
+</details>
 
 ## License
 
-[MIT](LICENSE). Not affiliated with Lofi Girl; all music streams belong to their owners.
+[MIT](LICENSE). synthwave isn't affiliated with Lofi Girl. The streams belong to their owners.
