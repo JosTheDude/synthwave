@@ -1,9 +1,11 @@
 # synthwave
 
+[![Build](https://github.com/JosTheDude/synthwave/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/JosTheDude/synthwave/actions/workflows/release.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-ff5fd7.svg)](LICENSE)
+
 A tiny, vibey terminal radio for [Lofi Girl](https://www.youtube.com/@LofiGirl)'s live streams.
-One small native binary, written in TypeScript with [tui](https://tui-sdk.dev) and compiled by
-[scriptc](https://scriptc.dev). It draws its first frame in about 6 ms and uses about 6 MB of memory
-and around 1% CPU while it animates.
+It's a single native binary for macOS, Linux and Windows that draws its first frame in about 6 ms
+and uses about 6 MB of memory, plus [mpv](https://mpv.io) for the audio.
 
 ```
   ◓ synthwave                                                ☾ 30m   ↻ new quote
@@ -22,168 +24,173 @@ and around 1% CPU while it animates.
   space play · ←/→ station · ↑/↓ vol · s sleep · m mute · o settings · q quit
 ```
 
+[Install](#install) · [Keys](#keys) · [Settings](#settings) · [Troubleshooting](#troubleshooting) · [How it works](#how-it-works) · [Development](#development)
+
 ## Features
 
-- Eight Lofi Girl stations: synthwave, lofi, sleep, jazz, house, rainy, ambient and dark
-- A visualizer that follows the real audio (or a decorative one, or none)
-- Koi that swim across the terminal behind everything; click to feed them
-- A few seconds to pick a station at launch, then your last one starts on its own
-- Sleep timer (15, 30, 60 or 90 minutes)
-- Pauses when your laptop sleeps, so music doesn't blast when you open the lid
-- A settings menu for the visualizer, quotes, launch countdown and every key
-- Remembers your station, volume and settings
-- A new quote every couple of minutes, or whenever you click for one
-- Checks for updates when it starts and offers to install them (Homebrew and installer installs)
+- **Eight stations:** synthwave, lofi, sleep, jazz, house, rainy, ambient and dark
+- **A real visualizer:** 14 frequency bands that follow the music that's playing
+- **Koi:** they swim behind the interface, and you can click to feed them
+- **Sleep timer:** 15, 30, 60 or 90 minutes
+- **Lid-close pause:** music doesn't blast when you wake your laptop
+- **Rebindable keys:** change them, and everything else, from a menu inside the app
+- **Picks up where you left off:** your station, volume and settings are saved
 
 ## Install
 
-One command sets up everything: mpv (through Homebrew, apt, dnf, pacman, zypper, Scoop or winget),
-[uv](https://docs.astral.sh/uv/) and yt-dlp, then downloads the synthwave binary for your machine into
-`~/.local/bin`. Run it again any time to update.
+### macOS and Linux
 
 ```sh
-# macOS and Linux
 curl -fsSL https://raw.githubusercontent.com/JosTheDude/synthwave/main/install.sh | sh
 ```
 
+### Windows
+
 ```powershell
-# Windows (PowerShell)
 irm https://raw.githubusercontent.com/JosTheDude/synthwave/main/install.ps1 | iex
 ```
+
+The installers put synthwave in `~/.local/bin`, along with anything missing from mpv,
+[yt-dlp](https://github.com/yt-dlp/yt-dlp) and [uv](https://docs.astral.sh/uv/) (which installs yt-dlp).
+mpv comes from your package manager: Homebrew on macOS; apt, dnf, pacman or zypper on Linux; Scoop or
+winget on Windows.
 
 ### Homebrew
 
 ```sh
 brew tap JosTheDude/synthwave https://github.com/JosTheDude/synthwave
-brew install synthwave         # pulls in mpv and yt-dlp, and compiles synthwave
+brew install synthwave
+```
+
+### Manual
+
+Install mpv and yt-dlp so both are on your PATH, then download the binary for your machine from the
+[edge release](https://github.com/JosTheDude/synthwave/releases/tag/edge). Rename it to `synthwave`
+(`synthwave.exe` on Windows), put it on your PATH, and on macOS or Linux run `chmod +x` on it.
+
+There are builds for macOS and Linux on x64 and arm64, and for Windows on x64.
+
+### Update
+
+synthwave checks GitHub for a new version when it starts and asks before installing it. You can also
+update by running the installer again, or with `brew upgrade synthwave`.
+
+### Uninstall
+
+Run `brew uninstall synthwave` for a Homebrew install. Otherwise, delete `~/.local/bin/synthwave`
+(`synthwave.exe` on Windows). Your settings are in `~/.config/synthwave.json`. mpv, yt-dlp and uv stay
+installed, since other programs may use them.
+
+## Usage
+
+```sh
 synthwave
 ```
 
-### By hand
+Your last station starts after a five-second countdown. Pick another one before then, or press `enter`
+to play right away.
 
-You need [mpv](https://mpv.io) and [yt-dlp](https://github.com/yt-dlp/yt-dlp) on your PATH. Then
-download the binary for your machine from the
-[edge release](https://github.com/JosTheDude/synthwave/releases/tag/edge) (macOS and Linux on x64 and arm64,
-Windows on x64), put it on your PATH as `synthwave`, and make it executable.
-
-```sh
-brew install mpv yt-dlp                     # macOS
-sudo apt install mpv && uv tool install yt-dlp  # Debian and Ubuntu
-scoop install mpv yt-dlp                    # Windows, after `scoop bucket add extras`
-```
-
-YouTube changes often, and distro `yt-dlp` packages (Debian and Ubuntu especially) can lag far
-enough behind to stop working. If a station says "stream unavailable", install yt-dlp with
-`uv tool install yt-dlp` instead and keep it fresh with `uv tool upgrade yt-dlp`.
-
-On Windows, use Windows Terminal for colors and the visualizer's block characters.
-
-### From source
-
-synthwave runs straight from its TypeScript on [Bun](https://bun.sh) or Node.js 24+:
-
-```sh
-bun install
-bun start               # or: node src/main.ts
-bun run build           # writes the native binary to dist/synthwave
-```
-
-## Keys
-
-These are the defaults; every one of them can be changed in settings.
+### Keys
 
 | Key | Action |
 | --- | --- |
-| `space` | play or pause |
-| `←` `→` | previous or next station |
-| `↑` `↓` | volume |
-| `n` | new quote (or click `↻ new quote`) |
-| `s` | cycle the sleep timer |
-| `m` | mute |
-| `o` | settings |
-| `q` | quit |
+| `space` | Play or pause |
+| `←` `→` | Previous or next station |
+| `1`–`8` | Jump to a station |
+| `↑` `↓` | Volume |
+| `m` | Mute |
+| `s` | Cycle the sleep timer |
+| `n` | New quote (or click `↻ new quote`) |
+| `o` | Settings |
+| `enter` | Play now |
+| `q` | Quit |
 
-`enter` (play now, skipping the countdown) and `1`–`8` (jump to a station) always work and
-can't be rebound. Clicking needs mouse reporting, which most terminals have on. In Warp it's a
-setting. While synthwave is open, hold Shift (Option in iTerm2) to select text.
+You can rebind every key except `enter` and `1`–`8`.
 
-## Settings
+### Settings
 
-Press `o`. Use `↑` `↓` to pick a row, `←` `→` or `enter` to change it, and `esc` to close.
+Press `o` to open settings. `↑` `↓` picks a row, `←` `→` or `enter` changes it, and `esc` closes the menu.
 Changes save as you make them.
 
-| Setting | Choices |
-| --- | --- |
-| visualizer | **real audio** (default), **decorative** or **off** |
-| fish | **swim + feed** (default), **swim only** or **off** |
-| new quote | every 1, 2 (default), 5 or 10 minutes, or never |
-| launch countdown | off, 3, 5 (default) or 10 seconds |
-| keys | select an action, press `enter`, then press the new key. If another action had that key, the two swap. `esc` cancels. |
+| Setting | Choices | Default |
+| --- | --- | --- |
+| visualizer | real audio, decorative, off | real audio |
+| fish | swim + feed, swim only, off | swim + feed |
+| new quote | every 1, 2, 5 or 10 minutes, or never | 2 minutes |
+| launch countdown | off, or 3, 5 or 10 seconds | 5 seconds |
 
-**real audio** bars show the music that's actually playing, split into 14 bands from deep bass
-on the left to treble on the right. Heights are measured against each stream's own recent
-loudness, so loud and quiet stations both fill the space. Measuring adds about 6% of one CPU
-core to mpv. **decorative** bars are layered sine waves that only follow play and pause, and
-they cost almost nothing.
+To rebind a key, select its action, press `enter`, then press the new key. If another action already
+uses that key, the two swap.
 
-**fish** puts a few koi on the terminal's own background, between the quote and the horizon,
-drawn in braille dots. Each one swoops along a slow wave that grows and speeds up with the music,
-drifts while it's paused, and passes behind any text. **swim + feed** (default) lets a click drop
-food they dart for, or startle a fish you click on; **swim only** ignores clicks; **off** removes
-them. They keep the screen redrawing even when paused, about 3% of one CPU core. On Windows they
-need Windows Terminal (or an editor's terminal): older consoles' fonts have no braille, so they
-stay hidden there.
+Settings are stored in `$XDG_CONFIG_HOME/synthwave.json`, or `~/.config/synthwave.json` if that isn't
+set. You can edit the file by hand; anything invalid falls back to its default.
+
+## Troubleshooting
+
+**"stream unavailable, try another station"**: yt-dlp is probably out of date. YouTube changes often, and
+distro packages can lag behind, especially on Debian and Ubuntu. Install it with `uv tool install yt-dlp`
+and keep it fresh with `uv tool upgrade yt-dlp`. If only one station fails, Lofi Girl may have restarted
+that stream; see [Contributing](#contributing).
+
+**"synthwave needs mpv on your PATH"**: install the tool it names, then open a new terminal.
+
+**Clicks do nothing**: turn on mouse reporting in your terminal. Most have it on already; in Warp it's a
+setting.
+
+**Can't select text**: synthwave captures the mouse while it's open. Hold Shift (Option in iTerm2) as you
+drag.
+
+**No fish, or broken characters, on Windows**: use Windows Terminal. Older console fonts have no braille
+characters, so the fish stay hidden there.
+
+**Using more CPU than you'd like**: set the visualizer to decorative or off, which saves about 6% of one
+core in mpv. Turning the fish off saves about 3% more, since they keep the screen redrawing even when
+paused.
 
 ## How it works
 
-synthwave runs a headless `mpv` and controls it over mpv's
-[JSON IPC socket](https://mpv.io/manual/stable/#json-ipc).
+synthwave is written in TypeScript, drawn with [tui](https://tui-sdk.dev) and compiled to a native binary
+by [scriptc](https://scriptc.dev). It runs mpv in the background and controls it over mpv's
+[JSON IPC socket](https://mpv.io/manual/stable/#json-ipc); mpv uses yt-dlp to open the YouTube streams.
 
-For the real-audio visualizer, it adds an ffmpeg filter to mpv's audio chain. The filter copies
-the music into 14 extra channels, band-passes each one to its own frequency band, measures every
-channel's loudness, then mixes back down to plain stereo, so what you hear doesn't change. The
-app reads the levels about 30 times a second. Switching to another mode removes the filter.
+For the visualizer, synthwave adds an ffmpeg filter to mpv's audio chain. The filter copies the music into
+14 extra channels, narrows each one to its own frequency band and measures its loudness, then mixes back
+down to stereo, so what you hear doesn't change. Bar heights are relative to each stream's recent loudness,
+so quiet stations fill the space too.
 
-Settings live in `$XDG_CONFIG_HOME/synthwave.json` (by default `~/.config/synthwave.json`). You
-can edit the file by hand too. Anything invalid falls back to its default.
+## Development
 
-The screen is drawn with [tui](https://tui-sdk.dev): each frame is drawn from the app's state,
-and tui sends the terminal only the cells that changed. It redraws about 30 times a second while
-the bars, the fish or the quote are moving, and twice a second otherwise.
+You need [Bun](https://bun.sh), plus mpv and yt-dlp on your PATH.
 
-| File | What it does |
+```sh
+git clone https://github.com/JosTheDude/synthwave.git
+cd synthwave
+bun install
+bun start        # run from source
+bun run check    # typecheck and test
+bun run build    # compile to dist/synthwave
+```
+
+| Path | What's there |
 | --- | --- |
-| `src/main.ts` | entry point: update and tool checks, then wires mpv and the app into tui |
-| `src/app.ts` | player state: mpv messages, keys, clicks, timers |
-| `src/build.ts` | the commit a release was built from, stamped by CI and the formula |
-| `src/player/mpv.ts` | mpv process and IPC client |
-| `src/player/levels.ts` | the audio filter and the meter that turns its levels into bar heights |
-| `src/settings/config.ts` | settings file: defaults, validation, saving |
-| `src/settings/keys.ts` | rebindable actions and key names |
-| `src/settings/menu.ts` | settings menu rows and how keys change them |
-| `src/view/screen.ts` | the main screen, and the new-quote button |
-| `src/view/bars.ts` | visualizer bars and the decorative wave |
-| `src/view/fish.ts` | the background koi, adapted from tui's own koi example |
-| `src/view/braille.ts` | the braille dot canvas the koi are drawn on |
-| `src/view/settings-panel.ts` | the settings panel |
-| `src/view/theme.ts` | each station's colours |
-| `src/platform/tools.ts` | finding mpv and yt-dlp on PATH |
-| `src/platform/update.ts` | startup update check and updater, and Windows update leftovers |
-| `src/data/stations.ts` | station list |
-| `src/data/quotes.ts` | quote list |
-| `pyproject.toml`, `synthwave/` | not the app: moves old Python (uv, pipx) installs onto the binary |
+| `src/main.ts`, `src/app.ts` | Entry point, player state and input handling |
+| `src/player/` | mpv process and IPC client, audio levels |
+| `src/view/` | Main screen, visualizer, fish, settings panel and themes |
+| `src/settings/` | Settings file, key bindings and menu logic |
+| `src/platform/` | Tool detection and updates |
+| `src/data/` | Stations and quotes |
+| `test/` | Tests |
+| `pyproject.toml`, `synthwave/` | Moves old Python installs to the native binary |
 
-Tests live in `test/`, one file per module they cover.
+Pushes to `main` that touch the app rebuild every binary and publish them to the `edge` release.
 
-## Contributing
+### Contributing
 
-Run `bun run check` to typecheck everything and run the tests, and `bun run build` to make sure the
-native build still compiles.
+Issues and pull requests are welcome. Run `bun run check` and `bun run build` before you open one.
 
-Lofi Girl sometimes restarts a stream, which changes its YouTube ID. If a station says
-"stream unavailable", update its ID in `src/data/stations.ts` from
-[Lofi Girl's live streams](https://www.youtube.com/@LofiGirl/streams). New quotes go in
-`src/data/quotes.ts`; keep them short enough to fit on one line.
+- **Fix a station:** Lofi Girl sometimes restarts a stream, which changes its YouTube ID. Copy the new ID
+  from [the live streams page](https://www.youtube.com/@LofiGirl/streams) into `src/data/stations.ts`.
+- **Add a quote:** put it in `src/data/quotes.ts`, and keep it short enough to fit on one line.
 
 ## License
 
