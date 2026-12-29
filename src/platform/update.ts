@@ -48,7 +48,7 @@ async function newer(commit: string) {
 /** Offers to update before the TUI starts. Any network trouble just skips the check. */
 export async function check() {
   const found = installed()
-  if (!found || !process.stdin.isTTY) return
+  if (!found || !process.stdin.isTTY || process.env.SYNTHWAVE_UPDATED) return // just updated: don't ask in a loop
   const [commit, command] = found
   const [cmd, ...args] = command
   try {
@@ -70,6 +70,6 @@ export async function check() {
     console.log("\n  synthwave: updated. run synthwave again to tune in")
     process.exit(0)
   }
-  console.log("\n  synthwave: updated. restarting…\n")
-  process.exit(spawnSync("synthwave", process.argv.slice(2), { stdio: "inherit" }).status ?? 1)
+  console.log("\n  synthwave: restarting…\n")
+  process.exit(spawnSync("synthwave", process.argv.slice(2), { stdio: "inherit", env: { ...process.env, SYNTHWAVE_UPDATED: "1" } }).status ?? 1)
 }

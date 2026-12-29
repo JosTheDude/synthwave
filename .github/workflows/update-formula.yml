@@ -28,9 +28,10 @@ jobs:
         run: |
           set -euo pipefail
           short="${SHA:0:7}"
+          stamp="$(date -u +%Y%m%d%H%M%S)" # brew only upgrades to a higher version, and hashes alone don't count up
           sed -i -E \
             -e "s|revision: \"[0-9a-f]{40}\"|revision: \"${SHA}\"|" \
-            -e "s|^  version \".*\"|  version \"0.2.0-${short}\"|" \
+            -e "s|^  version \".*\"|  version \"0.2.0.${stamp}-${short}\"|" \
             Formula/synthwave.rb
 
       - name: Commit and push if changed
