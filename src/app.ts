@@ -11,6 +11,7 @@ import { School } from "./view/fish.ts"
 
 const SLEEP_STEPS = [0, 15, 30, 60, 90] // sleep timer presets in minutes, 0 = off
 const LIVE_STAMP = / \d{4}-\d\d-\d\d \d\d:\d\d$/ // yt-dlp appends the start time to live titles
+const BLOCKED = /not a bot|HTTP error 429/i // yt-dlp's and curl's errors when YouTube refuses this address
 const LEVELS = 1 // request id for visualizer level polls
 
 /** The mpv properties App observes, as mpv reports them. */
@@ -31,6 +32,7 @@ export class App {
   menu: Menu | null = null
   props: Props
   banner: string | null = "" // shown instead of the stream title; null once the stream has loaded
+  blocked = false // YouTube refused the current load
   autoplayAt: number | null
   sleepStep = 0
   sleepAt: number | null = null
@@ -158,9 +160,16 @@ export class App {
     const event = msg.event ?? ""
     if (event === "property-change") {
       if ("data" in msg) this.observe(msg.name ?? "", msg.data) // no data: the property has no value yet
-    } else if (event === "start-file") this.banner = ""
-    else if (event === "file-loaded") this.banner = null
-    else if (event === "end-file" && msg.reason === "error") this.banner = "stream unavailable, try another station"
+    } else if (event === "start-file") {
+      this.banner = ""
+      this.blocked = false
+    } else if (event === "file-loaded") this.banner = null
+    else if (event === "log-message") this.blocked ||= BLOCKED.test(msg.text ?? "")
+    else if (event === "end-file" && msg.reason === "error") {
+      this.banner = this.blocked
+        ? "youtube appears to be blocking this connection. are you connected to a vpn?"
+        : "stream unavailable, try another station"
+    }
     else if (msg.request_id === LEVELS) this.target = this.meter.heights(msg.data) ?? Array(BANDS).fill(0)
   }
 

@@ -87,3 +87,22 @@ test("a short terminal drops the quote instead of drawing it over the controls",
   expect(rows.join("\n")).not.toContain(app.quote[1])
   expect(rows[12 - 2]).toContain("space play")
 })
+
+test("a load YouTube blocked says so, even at 80 columns, and the next load starts fresh", () => {
+  const { app, tui, at } = screen()
+  tui.resize(80, 24)
+  const fail = (...log: string[]) => {
+    app.mpv.onMessage({ event: "start-file" })
+    for (const text of log) app.mpv.onMessage({ event: "log-message", text })
+    app.mpv.onMessage({ event: "end-file", reason: "error" })
+  }
+  for (const text of ["ERROR: [youtube] x: Sign in to confirm you’re not a bot. Use --cookies", "HTTP error 429\n"]) {
+    fail(text, "youtube-dl failed: unexpected error occurred\n")
+    at(app.last + 1)
+    expect(app.title).toBe("youtube appears to be blocking this connection. are you connected to a vpn?")
+    expect(tui.screen().join(" ").replace(/\s+/g, " ")).toContain(app.title)
+  }
+  fail("ERROR: [youtube] x: Video unavailable")
+  at(app.last + 1)
+  expect(app.title).toBe("stream unavailable, try another station")
+})

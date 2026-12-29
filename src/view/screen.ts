@@ -80,8 +80,10 @@ export function draw(frame: Frame, app: App, now: number) {
   put(horizon, 2, "▔".repeat(W), DIM)
 
   const [icon, title, label] = status(app, now)
-  put(h - 6, 2, icon, { fg: accent, bold: true })
-  put(h - 6, 5, truncate(title, Math.max(0, W - 6 - widthOf(label)), ""))
+  const room = Math.max(0, W - 6 - widthOf(label))
+  const message = app.banner ? wrap(title, Math.max(10, room)).slice(0, 2) : [title] // errors may use the blank row above
+  put(h - 5 - message.length, 2, icon, { fg: accent, bold: true })
+  message.forEach((line, i) => put(h - 5 - message.length + i, 5, truncate(line, room, "")))
   put(h - 6, w - 2 - widthOf(label), label, DIM)
 
   let x = 2

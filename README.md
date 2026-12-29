@@ -104,6 +104,9 @@ date. Run `brew upgrade yt-dlp` if you use Homebrew, or `uv tool upgrade yt-dlp`
 If you got yt-dlp from your Linux distribution, its version may be too old; run `uv tool install yt-dlp`
 to get a current one.
 
+**It says "youtube appears to be blocking this connection".** YouTube is refusing your IP address, which often
+happens on a VPN. Switch to another VPN server or turn the VPN off, then change stations to try again.
+
 **It says synthwave needs mpv or yt-dlp.** Install the one it names, then open a new terminal.
 
 **Clicking does nothing.** Turn on mouse support (often called "mouse reporting") in your terminal's settings.

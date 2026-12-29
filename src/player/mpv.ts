@@ -13,6 +13,7 @@ export interface Message {
   name?: string // the property, for property-change
   data?: unknown
   reason?: string // why a file ended, for end-file
+  text?: string // the line, for log-message
   request_id?: number
   error?: string
 }
@@ -65,6 +66,7 @@ export class Mpv {
         })
         sock.on("error", () => {}) // mpv quitting closes it; proc's exit says what happened
         PROPS.forEach((prop, i) => this.send("observe_property", i, prop))
+        this.send("request_log_messages", "error") // end-file only says "loading failed"; the log says why
         sock.write(this.pending.join(""))
         return
       }
